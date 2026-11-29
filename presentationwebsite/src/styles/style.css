@@ -78,6 +78,18 @@ ul{
   margin-top: 10px;
 }
 
+
+.worst {
+  border: 3px solid #dc3545;
+  box-shadow: 0 4px 12px rgba(255, 0, 25, 0.511);
+}
+
+
+.best {
+  border: 3px solid #28a745;
+  box-shadow: 0 4px 12px rgba(0, 255, 55, 0.503);
+}
+
 #movies li {
   padding: 7px;
   cursor: pointer;

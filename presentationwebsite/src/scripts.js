@@ -19,11 +19,13 @@ function pick(movie, data, keys) {
   }
   return "—";
 }
+
 // builds the clickable dropdown item
 function fillbox(id, label, data, title) {
   let box = document.getElementById(id);
+  box.classList.remove("best", "worst"); // reset previous highlights
   let movie = data.movies.find((m) => m.title === title);
-  if (!movie) return;
+  if (!movie) return null;
 
   //obtain every metric from the JSON
   let budget = pick(movie, data, ["budget"]);
@@ -45,16 +47,37 @@ function fillbox(id, label, data, title) {
     <div>RMSE:<br> <strong>${money(rmse)}</strong></div>
     <div>MAE:<br> <strong>${money(mae)}</strong></div>
   `;
+
+  // calculate how close the prediction was to actual revenue
+  let error = (typeof predicted === "number" && typeof actual === "number") 
+    ? Math.abs(predicted - actual) 
+    : null;
+
+  return { box, error };
 }
 
 //Populates all 6 cards at once
 function showAll(title) {
-  fillbox("lr1", "Linear Regression (Budget)", lr1, title);
-  fillbox("dt1", "Decision Tree (Budget)", dt1, title);
-  fillbox("rf1", "Random Forest (Budget)", rf1, title);
-  fillbox("lr2", "Linear Regression (Budget + IMDb)", lr2, title);
-  fillbox("dt2", "Decision Tree (Budget + IMDb)", dt2, title);
-  fillbox("rf2", "Random Forest (Budget + IMDb)", rf2, title);
+  let results = [
+    fillbox("lr1", "Linear Regression (Budget)", lr1, title),
+    fillbox("dt1", "Decision Tree (Budget)", dt1, title),
+    fillbox("rf1", "Random Forest (Budget)", rf1, title),
+    fillbox("lr2", "Linear Regression (Budget + IMDb)", lr2, title),
+    fillbox("dt2", "Decision Tree (Budget + IMDb)", dt2, title),
+    fillbox("rf2", "Random Forest (Budget + IMDb)", rf2, title)
+  ].filter((r) => r && r.error !== null);
+
+  // find the models with the lowest and highest error and highlight them
+  if (results.length > 0) {
+    let bestModel = results.reduce((min, curr) => curr.error < min.error ? curr : min);
+    let worstModel = results.reduce((max, curr) => curr.error > max.error ? curr : max);
+
+    bestModel.box.classList.add("best");
+    if (worstModel !== bestModel) {
+      worstModel.box.classList.add("worst");
+    }
+  }
+
   grid.style.display = "grid";
 }
 
